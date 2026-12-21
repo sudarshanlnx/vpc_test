@@ -1,0 +1,74 @@
+
+resource "aws_vpc" "terra_vpc" {
+  cidr_block = "10.0.0.0/20"
+  tags = {
+    Name = "Terra_vpc"
+  }  
+}
+
+resource "aws_subnet" "terra_pub_1" {
+  vpc_id = aws_vpc.terra_vpc.id  #implicit dependency 
+  cidr_block = "10.0.1.0/24"
+  availability_zone = "us-west-2a"
+  map_public_ip_on_launch = true
+  tags = {
+    Name = "Terra_pub_1"
+  }
+  
+}
+
+resource "aws_subnet" "terra_pub_2" {
+  vpc_id = aws_vpc.terra_vpc.id   
+  cidr_block = "10.0.2.0/24"
+  availability_zone = "us-west-2b"
+  map_public_ip_on_launch = true
+  tags = {
+    Name = "Terra_pub_2"
+  }
+  
+}
+
+resource "aws_subnet" "terra_private_1" {
+  vpc_id = aws_vpc.terra_vpc.id   
+  cidr_block = "10.0.3.0/24"
+  availability_zone = "us-west-2a"
+  tags = {
+    Name = "Terra_private_1"
+  }
+  
+}
+
+
+resource "aws_internet_gateway" "terra_igw" {
+  vpc_id = aws_vpc.terra_vpc.id  
+  tags = {
+    Name = "Terra_igw"
+  }
+
+}
+
+resource "aws_route_table" "terra_rt_1" {
+  vpc_id = aws_vpc.terra_vpc.id 
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.terra_igw.id
+  }
+
+  tags = {
+    Name = "Terra_RT"
+  }
+  
+}
+
+resource "aws_route_table_association" "rt_associate_1" {
+  route_table_id = aws_route_table.terra_rt_1.id
+  subnet_id = aws_subnet.terra_pub_1.id
+  
+}
+
+resource "aws_route_table_association" "rt_associate_2" {
+  route_table_id = aws_route_table.terra_rt_1.id
+  subnet_id = aws_subnet.terra_pub_2.id
+  
+}
